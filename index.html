@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<link rel="manifest" href="manifest.webmanifest">
+<title>NEET TEST PRO</title>
+<style>
+:root{--navy:#102b50;--blue:#1d5fa7;--bg:#f3f6fb;--ink:#17243a;--muted:#68758a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#102b50,#1d5fa7);color:white;padding:25px 18px 30px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#d8e8ff;font-size:13px}
+main{max-width:720px;margin:auto;padding:16px}
+.card{background:white;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 5px 18px #18385c0d}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.subject{border:1px solid #dce5f0;background:#fff;border-radius:14px;padding:16px;text-align:left;color:var(--ink);font-weight:700;font-size:16px}
+.subject small{display:block;color:var(--muted);font-weight:400;margin-top:5px}
+button{font:inherit;cursor:pointer}.primary{background:var(--blue);color:white;border:0;border-radius:12px;padding:12px 16px;font-weight:700}.secondary{background:#edf3fa;color:var(--navy);border:0;border-radius:10px;padding:10px 13px}
+h2{font-size:19px;margin:4px 0 12px}.muted{color:var(--muted);font-size:13px}
+.option{display:block;width:100%;text-align:left;background:#fff;border:1px solid #d9e2ee;padding:13px;border-radius:11px;margin:9px 0}
+.option.selected{border:2px solid var(--blue);background:#eef6ff}
+.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{background:#eaf2fc;color:#174d86;border-radius:30px;padding:5px 10px;font-size:12px}
+.hidden{display:none!important}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>NEET TEST PRO</h1><p>Practice • Analyse • Improve</p></header>
+<main>
+<section id="home">
+ <div class="card"><div class="topline"><h2>अपना टेस्ट चुनें</h2><span class="pill">Version 1.0</span></div><p class="muted">अभी डेमो प्रश्न उपलब्ध हैं। आगे पूरे सिलेबस के प्रश्न जोड़े जाएँगे।</p>
+ <div class="grid">
+  <button class="subject" onclick="choose('Biology')">🧬 Biology<small>Botany + Zoology</small></button>
+  <button class="subject" onclick="choose('Physics')">⚛️ Physics<small>Concept practice</small></button>
+  <button class="subject" onclick="choose('Chemistry')">🧪 Chemistry<small>Chapter practice</small></button>
+ </div></div>
+ <div class="card"><h2>Full Mock Test</h2><p class="muted">NEET-style scoring: सही +4, गलत -1, छोड़ा हुआ 0।</p><button class="primary" onclick="start('All')">डेमो टेस्ट शुरू करें</button></div>
+ <div class="card"><h2>इंस्टॉल कैसे करें?</h2><p class="muted">इस वेबसाइट को HTTPS पर होस्ट करने के बाद Chrome मेन्यू में “Install app” या “Add to Home screen” चुनें।</p><button class="secondary" id="installBtn" hidden>Install App</button></div>
+</section>
+<section id="quiz" class="hidden">
+ <div class="card">
+  <div class="topline"><span class="pill" id="subjectLabel"></span><strong id="timer">15:00</strong></div>
+  <p class="muted" id="progress"></p><h2 id="question"></h2><div id="options"></div>
+  <div class="actions"><button class="secondary" onclick="prev()">पिछला</button><button class="primary" onclick="next()">अगला प्रश्न</button><button class="secondary" onclick="submitTest()">सबमिट</button></div>
+ </div>
+</section>
+<section id="result" class="hidden"><div class="card"><h2>आपका परिणाम</h2><h1 id="score"></h1><p id="details" class="muted"></p><div class="actions"><button class="primary" onclick="home()">होम पर जाएँ</button></div></div></section>
+</main><footer>NEET TEST PRO • Unofficial practice app</footer>
+<script>
+const bank=[
+{ s:"Biology",q:"जीवों का वर्गीकरण करने की मूल इकाई क्या है?",o:["वंश","जाति","कुल","गण"],a:1,why:"जाति (Species) वर्गिकी की मूल इकाई है।"},
+{ s:"Biology",q:"कोशिका का 'पावरहाउस' किसे कहा जाता है?",o:["राइबोसोम","गॉल्जी काय","माइटोकॉन्ड्रिया","लाइसोसोम"],a:2,why:"माइटोकॉन्ड्रिया ATP के निर्माण में प्रमुख भूमिका निभाता है।"},
+{ s:"Biology",q:"प्रोटीन का मूल निर्माण खंड क्या है?",o:["ग्लूकोज","अमीनो अम्ल","न्यूक्लियोटाइड","फैटी एसिड"],a:1,why:"प्रोटीन अमीनो अम्लों के बहुलक होते हैं।"},
+{ s:"Physics",q:"बल का SI मात्रक क्या है?",o:["जूल","वाट","न्यूटन","पास्कल"],a:2,why:"बल का SI मात्रक न्यूटन है।"},
+{ s:"Physics",q:"वेग-समय ग्राफ का ढाल क्या दर्शाता है?",o:["दूरी","त्वरण","विस्थापन","बल"],a:1,why:"वेग-समय ग्राफ का ढाल त्वरण देता है।"},
+{ s:"Physics",q:"कार्य का SI मात्रक क्या है?",o:["न्यूटन","जूल","एम्पियर","केल्विन"],a:1,why:"कार्य का SI मात्रक जूल है।"},
+{ s:"Chemistry",q:"एक मोल में कणों की संख्या लगभग कितनी होती है?",o:["6.022 × 10²³","3.14 × 10⁸","9.8","1.6 × 10⁻¹⁹"],a:0,why:"एवोगैड्रो स्थिरांक 6.022 × 10²³ mol⁻¹ है।"},
+{ s:"Chemistry",q:"परमाणु क्रमांक किसके बराबर होता है?",o:["न्यूट्रॉन","प्रोटॉन","प्रोटॉन + न्यूट्रॉन","इलेक्ट्रॉन + न्यूट्रॉन"],a:1,why:"परमाणु क्रमांक नाभिक में प्रोटॉनों की संख्या है।"},
+{ s:"Chemistry",q:"pH = 7 (25°C पर) वाला विलयन सामान्यतः कैसा होता है?",o:["अम्लीय","क्षारीय","उदासीन","अत्यधिक अम्लीय"],a:2,why:"25°C पर pH 7 उदासीन विलयन को दर्शाता है।"}
+];
+let questions=[],answers={},idx=0,remaining=900,clock=null;
+function show(id){["home","quiz","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function choose(s){start(s)}
+function start(s){questions=s==="All"?bank.slice():bank.filter(x=>x.s===s);answers={};idx=0;remaining=900;document.getElementById("subjectLabel").textContent=s==="All"?"Mixed Test":s;show("quiz");render();clearInterval(clock);clock=setInterval(()=>{remaining--;document.getElementById("timer").textContent=fmt(remaining);if(remaining<=0)submitTest()},1000)}
+function fmt(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+function render(){let q=questions[idx];document.getElementById("progress").textContent=`प्रश्न ${idx+1} / ${questions.length}`;document.getElementById("question").textContent=q.q;let box=document.getElementById("options");box.innerHTML="";q.o.forEach((v,i)=>{let b=document.createElement("button");b.className="option"+(answers[idx]===i?" selected":"");b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>{answers[idx]=i;render()};box.appendChild(b)})}
+function next(){if(idx<questions.length-1){idx++;render()}}
+function prev(){if(idx>0){idx--;render()}}
+function submitTest(){clearInterval(clock);let correct=0,wrong=0,skip=0;questions.forEach((q,i)=>{if(answers[i]===undefined)skip++;else if(answers[i]===q.a)correct++;else wrong++});let marks=correct*4-wrong;document.getElementById("score").textContent=marks+" / "+(questions.length*4);document.getElementById("details").textContent=`सही: ${correct} • गलत: ${wrong} • छोड़े: ${skip} • हर प्रश्न का सही उत्तर +4, गलत -1`;show("result")}
+function home(){clearInterval(clock);show("home")}
+let installPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;let b=document.getElementById("installBtn");b.hidden=false;b.onclick=async()=>{installPrompt.prompt();installPrompt=null;b.hidden=true}});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
